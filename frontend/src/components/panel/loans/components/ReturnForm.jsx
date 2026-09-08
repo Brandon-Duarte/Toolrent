@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Package, AlertTriangle, FileText, CheckCircle, Loader } from 'lucide-react';
 import { formatDateLocal, daysBetween } from '../../../../utils/dateUtils';
+import { useRates } from '../../rates/hooks/useRates';
 
 const ReturnForm = ({ loan, onSubmit, onClose, onSuccess }) => {
     const [returnData, setReturnData] = useState({
@@ -13,6 +14,14 @@ const ReturnForm = ({ loan, onSubmit, onClose, onSuccess }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [lateInfo, setLateInfo] = useState(null);
+
+    // Hook para obtener tarifas actuales
+    const { rates, getCurrentRates } = useRates();
+
+    // Cargar tarifas actuales al abrir el formulario
+    useEffect(() => {
+        getCurrentRates();
+    }, [getCurrentRates]);
 
     // Calcular información de atraso
     useEffect(() => {
@@ -227,7 +236,7 @@ const ReturnForm = ({ loan, onSubmit, onClose, onSuccess }) => {
                                                 <p className="font-medium">Flujo de reparación y multa</p>
                                                 <p className="text-xs text-yellow-300 mt-1">
                                                     <strong>1.</strong> La herramienta pasa a estado "En Reparación" (no disponible).<br/>
-                                                    <strong>2.</strong> Se crea una multa del 20% del valor de reposición (${(loan.tool?.replacementValue * 0.2).toFixed(2)}).<br/>
+                                                    <strong>2.</strong> Se crea una multa del {rates.current?.REPAIR_RATE || 30}% del valor de reposición (${(loan.tool?.replacementValue * ((rates.current?.REPAIR_RATE || 30) / 100)).toFixed(2)}).<br/>
                                                     <strong>3.</strong> La herramienta como "Reparada" desde el inventario cuando esté físicamente lista.<br/>
                                                     <strong>4.</strong> La herramienta queda disponible aunque la multa siga pendiente de pago.
                                                 </p>
