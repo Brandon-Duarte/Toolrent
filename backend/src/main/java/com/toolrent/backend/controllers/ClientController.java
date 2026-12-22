@@ -4,25 +4,28 @@ import com.toolrent.backend.entities.ClientEntity;
 import com.toolrent.backend.services.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/clients")
-@CrossOrigin("*")
+@PreAuthorize("hasRole('administrator')")
 public class ClientController {
 
     @Autowired
     ClientService clientService;
 
     @GetMapping("/")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<ClientEntity>> listClients() {
         List<ClientEntity> clients = clientService.getAllClients();
         return ResponseEntity.ok(clients);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<ClientEntity> getClientById(@PathVariable Long id) {
         ClientEntity client = clientService.getClientById(id);
         if (client != null) {
@@ -73,6 +76,7 @@ public class ClientController {
 
     // Endpoints específicos del negocio
     @GetMapping("/rut/{rut}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<ClientEntity> getClientByRut(@PathVariable String rut) {
         ClientEntity client = clientService.getClientByRut(rut);
         if (client != null) {
@@ -83,6 +87,7 @@ public class ClientController {
     }
 
     @GetMapping("/exists/{rut}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Boolean> existsByRut(@PathVariable String rut) {
         boolean exists = clientService.existsByRut(rut);
         return ResponseEntity.ok(exists);

@@ -10,6 +10,7 @@ import com.toolrent.backend.services.RateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,8 +20,8 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/loans")
-@CrossOrigin("*")
 @Transactional
+@PreAuthorize("hasRole('administrator')")
 public class LoanController {
 
     @Autowired
@@ -36,6 +37,7 @@ public class LoanController {
     private RateService rateService;
 
     @GetMapping("/")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<LoanEntity>> getAllLoans() {
         try {
             List<LoanEntity> loans = loanService.getAllLoans();
@@ -48,6 +50,7 @@ public class LoanController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<LoanEntity> getLoanById(@PathVariable Long id) {
         try {
             LoanEntity loan = loanService.getLoanById(id);
@@ -63,6 +66,7 @@ public class LoanController {
     }
 
     @PostMapping("/")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<LoanEntity> createLoan(@RequestBody Map<String, Object> request) {
         try {
             // Validar que los datos requeridos estén presentes
@@ -181,6 +185,7 @@ public class LoanController {
 
     // Endpoints específicos del negocio
     @PutMapping("/{id}/return")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<LoanEntity> returnTool(@PathVariable Long id,
                                                  @RequestParam(required = false, defaultValue = "false") Boolean damaged,
                                                  @RequestParam(required = false, defaultValue = "MINOR") String damageType,
@@ -190,6 +195,7 @@ public class LoanController {
     }
 
     @PostMapping("/validate-comprehensive")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<LoanService.LoanValidationSummary> validateLoanComprehensive(@RequestBody Map<String, Object> request) {
         Long clientId = Long.valueOf(request.get("clientId").toString());
         Long toolId = Long.valueOf(request.get("toolId").toString());
@@ -203,12 +209,14 @@ public class LoanController {
     }
 
     @GetMapping("/client/{clientId}/restrictions")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> checkClientRestrictions(@PathVariable Long clientId) {
         Map<String, Object> restrictions = loanService.checkClientRestrictions(clientId);
         return ResponseEntity.ok(restrictions);
     }
 
     @GetMapping("/tool/{toolId}/availability")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> checkToolAvailability(@PathVariable Long toolId,
                                                                      @RequestParam(defaultValue = "1") Integer quantity) {
         ToolEntity tool = toolService.getToolById(toolId).orElse(null);
@@ -217,6 +225,7 @@ public class LoanController {
     }
 
     @GetMapping("/active")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getActiveLoans() {
         try {
             System.out.println("Getting active loans...");
@@ -239,6 +248,7 @@ public class LoanController {
     }
 
     @GetMapping("/overdue")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getOverdueLoans() {
         try {
             List<LoanEntity> overdueLoans = loanService.getOverdueLoans();
@@ -258,6 +268,7 @@ public class LoanController {
     }
 
     @GetMapping("/client/{clientId}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<LoanEntity>> getLoansByClient(@PathVariable Long clientId) {
         ClientEntity client = clientService.getClientById(clientId);
         List<LoanEntity> loans = loanService.getLoansByClient(client);
@@ -265,12 +276,14 @@ public class LoanController {
     }
 
     @GetMapping("/client/{clientId}/active-count")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> getActiveLoanCount(@PathVariable Long clientId) {
         Map<String, Object> count = loanService.getActiveLoanCount(clientId);
         return ResponseEntity.ok(count);
     }
 
     @GetMapping("/client/{clientId}/tool/{toolId}/check")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> checkClientToolLoan(@PathVariable Long clientId, @PathVariable Long toolId) {
         ClientEntity client = clientService.getClientById(clientId);
         ToolEntity tool = toolService.getToolById(toolId).orElse(null);
@@ -279,12 +292,14 @@ public class LoanController {
     }
 
     @GetMapping("/rates/current")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> getCurrentRates() {
         Map<String, Object> rates = loanService.getCurrentRates();
         return ResponseEntity.ok(rates);
     }
 
     @GetMapping("/tool/{toolId}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<LoanEntity>> getLoansByTool(@PathVariable Long toolId) {
         ToolEntity tool = toolService.getToolById(toolId).orElse(null);
         List<LoanEntity> loans = loanService.getLoansByTool(tool);
@@ -292,6 +307,7 @@ public class LoanController {
     }
 
     @GetMapping("/reports/summary")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> getLoanSummary() {
         Map<String, Object> summary = loanService.getLoanSummary();
         return ResponseEntity.ok(summary);
@@ -327,6 +343,7 @@ public class LoanController {
      * Obtiene estadísticas sobre multas por préstamos atrasados
      */
     @GetMapping("/overdue-fines-statistics")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> getOverdueFinesStatistics() {
         try {
             Map<String, Object> stats = loanService.getOverdueFinesStatistics();

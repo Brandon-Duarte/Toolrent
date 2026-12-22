@@ -8,13 +8,14 @@ import com.toolrent.backend.services.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/v1/reports")
-@CrossOrigin("*")
+@PreAuthorize("hasRole('administrator')")
 public class ReportController {
 
     @Autowired
@@ -24,6 +25,7 @@ public class ReportController {
      * RF6.1: Listar préstamos activos y su estado (vigentes, atrasados)
      */
     @GetMapping("/active-loans")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<ActiveLoansReportDTO> getActiveLoansReport(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
@@ -40,6 +42,7 @@ public class ReportController {
      * RF6.2: Listar clientes con atrasos
      */
     @GetMapping("/overdue-clients")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<OverdueClientsReportDTO> getOverdueClientsReport(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
@@ -56,6 +59,7 @@ public class ReportController {
      * RF6.3: Ranking herramientas más prestadas
      */
     @GetMapping("/popular-tools")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<PopularToolsReportDTO> getPopularToolsReport(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
@@ -73,6 +77,7 @@ public class ReportController {
      * Resumen general de todos los reportes
      */
     @GetMapping("/summary")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<ReportSummaryDTO> getReportSummary(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {

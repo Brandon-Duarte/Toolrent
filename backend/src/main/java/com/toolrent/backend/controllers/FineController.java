@@ -8,6 +8,7 @@ import com.toolrent.backend.services.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -19,7 +20,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/fines")
-@CrossOrigin("*")
+@PreAuthorize("hasRole('administrator')")
 public class FineController {
 
     @Autowired
@@ -29,6 +30,7 @@ public class FineController {
     private ClientService clientService;
 
     @GetMapping("/")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> listFines() {
         try {
             System.out.println("Getting all fines...");
@@ -50,6 +52,7 @@ public class FineController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getFineById(@PathVariable Long id) {
         try {
             FineEntity fine = fineService.getFineById(id);
@@ -107,6 +110,7 @@ public class FineController {
     }
 
     @PutMapping("/{id}/pay")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<FineEntity> payFine(@PathVariable Long id) {
         try {
             FineEntity paidFine = fineService.payFine(id);
@@ -130,6 +134,7 @@ public class FineController {
     }
 
     @GetMapping("/client/{clientId}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getFinesByClient(@PathVariable Long clientId) {
         try {
             System.out.println("Getting fines for client ID: " + clientId);
@@ -171,6 +176,7 @@ public class FineController {
     }
 
     @GetMapping("/client/{clientId}/unpaid")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<FineEntity>> getUnpaidFinesByClient(@PathVariable Long clientId) {
         try {
             ClientEntity client = clientService.getClientById(clientId);
@@ -186,6 +192,7 @@ public class FineController {
     }
 
     @GetMapping("/client/{clientId}/total-unpaid")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, BigDecimal>> getTotalUnpaidAmount(@PathVariable Long clientId) {
         try {
             ClientEntity client = clientService.getClientById(clientId);
@@ -201,6 +208,7 @@ public class FineController {
     }
 
     @GetMapping("/unpaid")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<FineEntity>> getAllUnpaidFines() {
         try {
             List<FineEntity> unpaidFines = fineService.getAllUnpaidFines();
@@ -212,6 +220,7 @@ public class FineController {
     }
 
     @GetMapping("/overdue")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<FineEntity>> getOverdueFines() {
         try {
             List<FineEntity> overdueFines = fineService.getOverdueFines();
@@ -223,6 +232,7 @@ public class FineController {
     }
 
     @GetMapping("/type/{type}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<FineEntity>> getFinesByType(@PathVariable String type) {
         try {
             FineEntity.FineType fineType = FineEntity.FineType.valueOf(type.toUpperCase());
@@ -238,6 +248,7 @@ public class FineController {
     }
 
     @GetMapping("/statistics")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> getFineStatistics() {
         try {
             Map<String, Object> statistics = fineService.getFineStatistics();
@@ -251,6 +262,7 @@ public class FineController {
     }
 
     @GetMapping("/date-range")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<FineEntity>> getFinesInDateRange(
             @RequestParam String startDate,
             @RequestParam String endDate) {
@@ -267,6 +279,7 @@ public class FineController {
 
     // MÉTODO MUY IMPORTANTE - Este era el que faltaba y causaba errores 500
     @PostMapping("/{clientId}/check-restrictions")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> checkClientRestrictions(@PathVariable Long clientId) {
         try {
             Map<String, Object> restrictions = fineService.checkClientRestrictions(clientId);

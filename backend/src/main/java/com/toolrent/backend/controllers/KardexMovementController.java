@@ -6,6 +6,7 @@ import com.toolrent.backend.services.KardexMovementService;
 import com.toolrent.backend.services.ToolService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/kardex-movements")
-@CrossOrigin(origins = "*")
+@PreAuthorize("hasRole('administrator')")
 public class KardexMovementController {
 
     private final KardexMovementService kardexMovementService;

@@ -2,6 +2,7 @@ package com.toolrent.backend.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
@@ -21,11 +22,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> cors.disable()) // Deshabilitar CORS de Spring Security
+                .cors(Customizer.withDefaults()) // Usa los orígenes de CorsConfig
                 .csrf(csrf -> csrf.disable()) // Deshabilitar CSRF para APIs REST
                 .authorizeHttpRequests(auth -> auth
-                        // Permitir todas las rutas por ahora para desarrollo
-                        .requestMatchers("/api/**").permitAll()
+                        // Toda la API exige token. El rol se pide en cada controlador con
+                        // @PreAuthorize: solo administrator, salvo lo que se abre a employee.
+                        .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 ->

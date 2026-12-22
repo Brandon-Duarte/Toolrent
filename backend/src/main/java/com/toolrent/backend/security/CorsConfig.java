@@ -1,5 +1,6 @@
 package com.toolrent.backend.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -12,14 +13,12 @@ import java.util.List;
 public class CorsConfig {
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${cors.allowed-origins}") List<String> allowedOrigins) {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Permitir origins específicos
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:8070",
-                "http://192.168.1.6:8070"
-        ));
+        // Orígenes del frontend, desde CORS_ALLOWED_ORIGINS (separados por coma)
+        configuration.setAllowedOrigins(allowedOrigins);
 
         // Permitir todos los métodos HTTP
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));

@@ -5,6 +5,7 @@ import com.toolrent.backend.services.RateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -15,7 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/rates")
-@CrossOrigin("*")
+@PreAuthorize("hasRole('administrator')")
 public class RateController {
 
     @Autowired
@@ -24,6 +25,7 @@ public class RateController {
     // ENDPOINTS BÁSICOS PARA TARIFAS ACTUALES
 
     @GetMapping("/current/rental")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getCurrentRentalRate() {
         try {
             System.out.println("Obteniendo tarifa de arriendo actual...");
@@ -47,6 +49,7 @@ public class RateController {
     }
 
     @GetMapping("/current/late-fee")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getCurrentLateFeeRate() {
         try {
             System.out.println("Obteniendo tarifa de multa actual...");
@@ -70,6 +73,7 @@ public class RateController {
     }
 
     @GetMapping("/current/repair")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getCurrentRepairRate() {
         try {
             System.out.println("Obteniendo tarifa de reparación actual...");
@@ -95,6 +99,7 @@ public class RateController {
     // ENDPOINTS CRUD BÁSICOS
 
     @GetMapping("/")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> listRates() {
         try {
             System.out.println("Listando todas las tarifas...");
@@ -111,6 +116,7 @@ public class RateController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getRateById(@PathVariable Long id) {
         try {
             System.out.println("Obteniendo tarifa con ID: " + id);
@@ -211,6 +217,7 @@ public class RateController {
     }
 
     @GetMapping("/type/{type}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getRatesByType(@PathVariable String type) {
         try {
             System.out.println("Obteniendo tarifas por tipo: " + type);
@@ -229,6 +236,7 @@ public class RateController {
     }
 
     @PostMapping("/calculate-repair")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> calculateRepairCost(@RequestParam BigDecimal replacementValue) {
         try {
             System.out.println("Calculando costo de reparación para valor: " + replacementValue);
@@ -248,6 +256,7 @@ public class RateController {
     }
 
     @GetMapping("/history/{type}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getRateHistory(@PathVariable String type) {
         try {
             System.out.println("Obteniendo historial de tarifas para tipo: " + type);
@@ -266,6 +275,7 @@ public class RateController {
     }
 
     @GetMapping("/exists/active/{type}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> hasActiveRate(@PathVariable String type) {
         try {
             RateEntity.RateType rateType = RateEntity.RateType.valueOf(type.toUpperCase());
@@ -287,6 +297,7 @@ public class RateController {
     }
 
     @GetMapping("/date-range")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getRatesInDateRange(
             @RequestParam String startDate,
             @RequestParam String endDate) {
@@ -304,6 +315,7 @@ public class RateController {
 
     // ENDPOINT DE PRUEBA
     @GetMapping("/test")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> testEndpoint() {
         Map<String, Object> response = new HashMap<>();
         response.put("message", "Rate controller está funcionando");

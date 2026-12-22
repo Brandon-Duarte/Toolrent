@@ -11,19 +11,21 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/tools")
-@CrossOrigin("*")
+@PreAuthorize("hasRole('administrator')")
 public class ToolController {
     @Autowired
     ToolService toolService;
 
     // Quitar autenticación temporalmente para desarrollo
     @GetMapping("/")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<ToolEntity>> listTools() {
         List<ToolEntity> tools = toolService.getAllTools();
         return ResponseEntity.ok(tools);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<ToolEntity> getToolById(@PathVariable Long id) {
         // Adaptar a tu service method actual
         ToolEntity tool = toolService.getToolById(id).orElse(null);

@@ -22,7 +22,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/damages")
-@CrossOrigin(origins = "*")
+@PreAuthorize("hasRole('administrator')")
 public class DamageController {
 
     @Autowired
@@ -37,7 +37,7 @@ public class DamageController {
     // ========== DAMAGE REPORTING ENDPOINTS ==========
 
     @PostMapping("/report")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> reportDamage(@RequestBody DamageReportRequest request,
                                           HttpServletRequest httpRequest) {
         try {
@@ -66,7 +66,7 @@ public class DamageController {
     // ========== DAMAGE ASSESSMENT ENDPOINTS ==========
 
     @PutMapping("/{damageId}/assess")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<?> assessDamage(@PathVariable Long damageId,
                                           @RequestBody DamageAssessmentRequest request,
                                           HttpServletRequest httpRequest) {
@@ -98,7 +98,7 @@ public class DamageController {
     // ========== REPAIR MANAGEMENT ENDPOINTS ==========
 
     @PutMapping("/{damageId}/start-repair")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> startRepair(@PathVariable Long damageId,
                                          HttpServletRequest httpRequest) {
         try {
@@ -118,7 +118,7 @@ public class DamageController {
     }
 
     @PutMapping("/{damageId}/complete-repair")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> completeRepair(@PathVariable Long damageId,
                                             HttpServletRequest httpRequest) {
         try {
@@ -140,14 +140,14 @@ public class DamageController {
     // ========== QUERY ENDPOINTS ==========
 
     @GetMapping
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getAllDamages() {
         List<DamageEntity> damages = damageService.getAllDamages();
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/{damageId}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> getDamageById(@PathVariable Long damageId) {
         try {
             DamageEntity damage = damageService.getDamageById(damageId);
@@ -159,35 +159,35 @@ public class DamageController {
     }
 
     @GetMapping("/by-loan/{loanId}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesByLoan(@PathVariable Long loanId) {
         List<DamageEntity> damages = damageService.getDamagesByLoanId(loanId);
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/by-tool-instance/{toolInstanceId}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesByToolInstance(@PathVariable Long toolInstanceId) {
         List<DamageEntity> damages = damageService.getDamagesByToolInstanceId(toolInstanceId);
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/by-tool/{toolId}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesByTool(@PathVariable Long toolId) {
         List<DamageEntity> damages = damageService.getDamagesByToolId(toolId);
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/by-client/{clientId}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesByClient(@PathVariable Long clientId) {
         List<DamageEntity> damages = damageService.getDamagesByClientId(clientId);
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/by-status/{status}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesByStatus(@PathVariable String status) {
         try {
             DamageEntity.DamageStatus damageStatus = DamageEntity.DamageStatus.valueOf(status.toUpperCase());
@@ -199,7 +199,7 @@ public class DamageController {
     }
 
     @GetMapping("/by-type/{type}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesByType(@PathVariable String type) {
         try {
             DamageEntity.DamageType damageType = DamageEntity.DamageType.valueOf(type.toUpperCase());
@@ -213,49 +213,49 @@ public class DamageController {
     // ========== DASHBOARD AND REPORTS ENDPOINTS ==========
 
     @GetMapping("/pending-assessments")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getPendingAssessments() {
         List<DamageEntity> damages = damageService.getPendingAssessments();
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/under-repair")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesUnderRepair() {
         List<DamageEntity> damages = damageService.getDamagesUnderRepair();
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/irreparable")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<List<DamageEntity>> getIrreparableDamages() {
         List<DamageEntity> damages = damageService.getIrreparableDamages();
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/urgent")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getUrgentDamages() {
         List<DamageEntity> damages = damageService.getUrgentDamages();
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/stagnant-assessments")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<List<DamageEntity>> getStagnantAssessments() {
         List<DamageEntity> damages = damageService.getStagnantAssessments();
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/overdue-repairs")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<List<DamageEntity>> getOverdueRepairs() {
         List<DamageEntity> damages = damageService.getOverdueRepairs();
         return ResponseEntity.ok(damages);
     }
 
     @GetMapping("/dashboard-summary")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<DamageService.DamageDashboardSummary> getDashboardSummary() {
         DamageService.DamageDashboardSummary summary = damageService.getDamageDashboardSummary();
         return ResponseEntity.ok(summary);
@@ -264,28 +264,28 @@ public class DamageController {
     // ========== STATISTICS ENDPOINTS ==========
 
     @GetMapping("/stats/by-tool")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<List<Object[]>> getDamageStatsByTool() {
         List<Object[]> stats = damageService.getDamageStatsByTool();
         return ResponseEntity.ok(stats);
     }
 
     @GetMapping("/stats/by-client")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<List<Object[]>> getDamageStatsByClient() {
         List<Object[]> stats = damageService.getDamageStatsByClient();
         return ResponseEntity.ok(stats);
     }
 
     @GetMapping("/stats/monthly-trend")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<List<Object[]>> getMonthlyDamageTrend() {
         List<Object[]> trend = damageService.getMonthlyDamageTrend();
         return ResponseEntity.ok(trend);
     }
 
     @GetMapping("/stats/repair-cost")
-    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasRole('administrator')")
     public ResponseEntity<?> getTotalRepairCost(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
@@ -306,7 +306,7 @@ public class DamageController {
     // ========== DATE RANGE QUERY ENDPOINTS ==========
 
     @GetMapping("/by-date-range")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<DamageEntity>> getDamagesByDateRange(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
@@ -318,21 +318,21 @@ public class DamageController {
     // ========== UTILITY ENDPOINTS ==========
 
     @GetMapping("/tool-instance/{toolInstanceId}/has-pending")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Boolean>> checkPendingDamages(@PathVariable Long toolInstanceId) {
         boolean hasPending = damageService.hasPendingDamages(toolInstanceId);
         return ResponseEntity.ok(Map.of("hasPendingDamages", hasPending));
     }
 
     @GetMapping("/loan/{loanId}/has-damages")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Boolean>> checkLoanDamages(@PathVariable Long loanId) {
         boolean hasDamages = damageService.loanHasDamages(loanId);
         return ResponseEntity.ok(Map.of("hasDamages", hasDamages));
     }
 
     @GetMapping("/count/by-status/{status}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<?> countDamagesByStatus(@PathVariable String status) {
         try {
             DamageEntity.DamageStatus damageStatus = DamageEntity.DamageStatus.valueOf(status.toUpperCase());
@@ -344,7 +344,7 @@ public class DamageController {
     }
 
     @GetMapping("/count/by-client/{clientId}")
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Map<String, Object>> countDamagesByClient(@PathVariable Long clientId) {
         long totalCount = damageService.countDamagesByClient(clientId);
         long irreparableCount = damageService.countIrreparableDamagesByClient(clientId);

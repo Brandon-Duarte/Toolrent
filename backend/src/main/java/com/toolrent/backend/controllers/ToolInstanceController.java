@@ -7,13 +7,14 @@ import com.toolrent.backend.services.ToolInstanceService;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/tool-instances")
-@CrossOrigin("*")
+@PreAuthorize("hasRole('administrator')")
 public class ToolInstanceController {
 
     @Autowired
@@ -24,6 +25,7 @@ public class ToolInstanceController {
 
     // GET /api/tool-instances/tool/{toolId} - Get all instances of a tool
     @GetMapping("/tool/{toolId}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<ToolInstanceEntity>> getInstancesByTool(@PathVariable Long toolId) {
         List<ToolInstanceEntity> instances = toolInstanceService.getInstancesByTool(toolId);
         return ResponseEntity.ok(instances);
@@ -31,6 +33,7 @@ public class ToolInstanceController {
 
     // GET /api/tool-instances/tool/{toolId}/available - Count available instances
     @GetMapping("/tool/{toolId}/available")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Long> getAvailableCount(@PathVariable Long toolId) {
         Long count = toolInstanceService.getAvailableCount(toolId);
         return ResponseEntity.ok(count);
@@ -38,6 +41,7 @@ public class ToolInstanceController {
 
     // GET /api/tool-instances/tool/{toolId}/stats - Get tool instance statistics
     @GetMapping("/tool/{toolId}/stats")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<ToolInstanceService.ToolInstanceStats> getToolStats(@PathVariable Long toolId) {
         ToolInstanceService.ToolInstanceStats stats = toolInstanceService.getToolInstanceStats(toolId);
         return ResponseEntity.ok(stats);
@@ -45,6 +49,7 @@ public class ToolInstanceController {
 
     // GET /api/tool-instances/status/{status} - Get instances by status
     @GetMapping("/status/{status}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<ToolInstanceEntity>> getInstancesByStatus(@PathVariable String status) {
         ToolInstanceStatus instanceStatus = ToolInstanceStatus.valueOf(status.toUpperCase());
         List<ToolInstanceEntity> instances = toolInstanceService.getInstancesByStatus(instanceStatus);
@@ -120,6 +125,7 @@ public class ToolInstanceController {
 
     // GET /api/tool-instances/available-check/{toolId} - Check if tool has available instances
     @GetMapping("/available-check/{toolId}")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<Boolean> checkAvailability(
             @PathVariable Long toolId,
             @RequestParam(defaultValue = "1") int quantity) {
@@ -129,6 +135,7 @@ public class ToolInstanceController {
 
     // GET /api/tool-instances/under-repair - Get all instances under repair
     @GetMapping("/under-repair")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<ToolInstanceEntity>> getInstancesUnderRepair() {
         List<ToolInstanceEntity> instances = toolInstanceService.getInstancesUnderRepair();
         return ResponseEntity.ok(instances);
@@ -136,6 +143,7 @@ public class ToolInstanceController {
 
     // GET /api/tool-instances/loaned - Get all loaned instances
     @GetMapping("/loaned")
+    @PreAuthorize("hasAnyRole('employee', 'administrator')")
     public ResponseEntity<List<ToolInstanceEntity>> getLoanedInstances() {
         List<ToolInstanceEntity> instances = toolInstanceService.getLoanedInstances();
         return ResponseEntity.ok(instances);
