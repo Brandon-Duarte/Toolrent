@@ -1,1 +1,5 @@
-﻿.env
+.env
+
+# Configuracion personal del editor
+.idea/
+.vscode/
