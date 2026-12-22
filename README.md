@@ -171,7 +171,7 @@ En Windows:
 cd backend && mvnw.cmd spring-boot:run
 ```
 
-Queda escuchando en `http://localhost:8081`. Los valores por defecto de `application.properties` (host `localhost`, usuario `postgres`, contraseña `1234`, Keycloak en `localhost:8080`) sirven para desarrollo sin definir ninguna variable de entorno.
+Queda escuchando en `http://localhost:8081`. Antes de arrancar hay que definir la variable de entorno `DB_PASSWORD` con la contraseña de PostgreSQL: no tiene valor por defecto y sin ella el backend no arranca. El resto de los valores de `application.properties` (host `localhost`, usuario `postgres`, Keycloak en `localhost:8080`) sirve para desarrollo sin cambios.
 
 ### 3. Frontend
 
@@ -199,12 +199,13 @@ npm run lint
 
 ## Despliegue con Docker Compose
 
-### 1. Definir `HOST_IP`
+### 1. Definir las variables
 
-Crear un archivo `.env` en la raíz del repositorio (está en `.gitignore`) con la IP de la máquina host — no `localhost`, ya que los contenedores deben poder alcanzar PostgreSQL y Keycloak:
+Copiar `.env.example` como `.env` en la raíz del repositorio (está en `.gitignore`) y completar la contraseña de PostgreSQL y la IP de la máquina host — no `localhost`, ya que los contenedores deben poder alcanzar PostgreSQL y Keycloak:
 
 ```
-HOST_IP=192.168.1.6
+HOST_IP=<IP_DE_TU_PC>
+DB_PASSWORD=<clave_de_postgres>
 ```
 
 ### 2. Levantar los servicios
@@ -240,7 +241,7 @@ docker compose down
 | `DB_PORT` | `5432` | Puerto de PostgreSQL |
 | `DB_NAME` | `toolrent_db` | Nombre de la base de datos |
 | `DB_USERNAME` | `postgres` | Usuario de la base de datos |
-| `DB_PASSWORD` | `1234` | Contraseña de la base de datos |
+| `DB_PASSWORD` | — (obligatoria) | Contraseña de la base de datos |
 | `SERVER_PORT` | `8081` | Puerto del servidor Spring Boot |
 | `KEYCLOAK_SERVER_URL` | `http://localhost:8080` | URL base de Keycloak |
 | `KEYCLOAK_REALM` | `toolrent-realm` | Realm de Keycloak |
@@ -350,7 +351,6 @@ cd backend && ./mvnw test -Dtest=LoanServiceTest
 
 - **Autorización parcial:** `SecurityConfig` declara `requestMatchers("/api/**").permitAll()` con el comentario *"Permitir todas las rutas por ahora para desarrollo"*. En la práctica solo `DamageController` restringe por rol vía `@PreAuthorize`; el resto de los endpoints queda accesible sin token. Conviene endurecer esta configuración antes de un despliegue real.
 - **Orígenes CORS fijos:** `CorsConfig` tiene `http://localhost:8070` y `http://192.168.1.6:8070` escritos directamente en el bean, y además `SecurityConfig` deshabilita el CORS de Spring Security. Si cambia `HOST_IP`, hay que actualizar también esa lista.
-- **Credenciales por defecto:** la contraseña de PostgreSQL (`1234`) aparece por defecto en `application.properties` y en `compose.yml`. Reemplazarla por variables de entorno reales en cualquier entorno que no sea local.
 - **Servicios externos:** `compose.yml` no levanta PostgreSQL ni Keycloak; deben existir previamente en el host.
 - **Esquema por Hibernate:** no hay migraciones (Flyway/Liquibase); el esquema se deriva de las entidades con `ddl-auto=update`.
 - **Sin frontend para daños:** el módulo de daños está completo en el backend, pero el panel no expone todavía una sección propia para él.
