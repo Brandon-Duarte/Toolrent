@@ -20,9 +20,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         onEvent={(event, error) => {
             console.log('Keycloak event:', event, error);
         }}
-        onTokens={(tokens) => {
-            console.log('Keycloak tokens:', tokens);
-        }}
     >
         <App />
     </ReactKeycloakProvider>

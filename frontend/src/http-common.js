@@ -32,12 +32,6 @@ api.interceptors.request.use(async (config) => {
         await keycloak.updateToken(30);
         config.headers.Authorization = `Bearer ${keycloak.token}`;
 
-        if (keycloak.tokenParsed) {
-            console.log('Usuario:', keycloak.tokenParsed.preferred_username);
-            console.log('Roles del cliente:', keycloak.tokenParsed.resource_access);
-            console.log('Roles del realm:', keycloak.tokenParsed.realm_access);
-        }
-
         console.log('Authorization header agregado');
     } else {
         console.log('Usuario NO autenticado');
