@@ -74,7 +74,7 @@ El frontend obtiene el token desde Keycloak y lo adjunta como `Authorization: Be
 | Frontend | React 19, Vite 7, React Router 7, Tailwind CSS 3, Axios, lucide-react |
 | Autenticación | Keycloak 26 (`keycloak-js`, `@react-keycloak/web`) |
 | Infraestructura | Docker, Docker Compose, Nginx (balanceo y servido de estáticos) |
-| Testing | JUnit 5, Spring Boot Test, Mockito |
+| Testing | JUnit 5, Spring Boot Test, Mockito, H2 en memoria |
 
 ---
 
@@ -85,7 +85,7 @@ toolrent/
 ├── compose.yml                 # 3 frontends + 3 backends + 2 balanceadores Nginx
 ├── nginx-frontend.conf         # upstream de los 3 contenedores frontend
 ├── nginx-backend.conf          # upstream de los 3 contenedores backend
-├── .env                        # HOST_IP (no versionado)
+├── .env.example                # plantilla del .env (HOST_IP y DB_PASSWORD, no versionado)
 │
 ├── backend/
 │   ├── Dockerfile              # build Maven multi-stage -> eclipse-temurin:17-jre
@@ -100,7 +100,7 @@ toolrent/
 │       │   ├── exceptions/     # FieldValidationException
 │       │   └── security/       # SecurityConfig + CorsConfig
 │       ├── main/resources/application.properties
-│       └── test/               # 30 clases de test
+│       └── test/               # 31 clases de test
 │
 └── frontend/
     ├── Dockerfile              # build Vite -> nginx:alpine
@@ -143,6 +143,8 @@ Antes de levantar la aplicación es necesario tener configurado en Keycloak:
 3. **Roles de realm:**
    - `administrator` — acceso completo (inventario, clientes, tarifas, kardex)
    - `employee` — acceso a préstamos, devoluciones y reportes
+
+   Los nombres van en minúsculas, tal como están aquí: el backend distingue mayúsculas. El detalle está en [Permisos](#permisos).
 4. **Usuarios** con alguno de esos roles asignados.
 
 Los nombres de realm, URL y client id se pueden cambiar mediante las variables de entorno listadas más abajo.
@@ -179,7 +181,7 @@ Queda escuchando en `http://localhost:8081`. Antes de arrancar hay que definir l
 cd frontend && npm install && npm run dev
 ```
 
-Vite queda en `http://localhost:5173` y proxea `/api` hacia `http://localhost:8081`, por lo que en desarrollo no hay peticiones cross-origin.
+Vite queda en `http://localhost:5173` y proxea `/api` hacia `http://localhost:8081`, por lo que el navegador no hace peticiones cross-origin en desarrollo. El proxy conserva la cabecera `Origin`, así que `http://localhost:5173` debe estar en `CORS_ALLOWED_ORIGINS` (viene por defecto).
 
 Otros scripts disponibles:
 
@@ -247,7 +249,7 @@ docker compose down
 | `KEYCLOAK_REALM` | `toolrent-realm` | Realm de Keycloak |
 | `KEYCLOAK_CLIENT_ID` | `toolrent-frontend` | Client id |
 | `FRONTEND_URL` | `http://localhost:8070` | URL del frontend |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:8070` | Orígenes permitidos |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:8070` | Orígenes del frontend permitidos, separados por coma. `compose.yml` la define a partir de `HOST_IP` |
 
 ### Frontend (build time, prefijo `VITE_`)
 
@@ -309,7 +311,21 @@ Los controladores usan dos prefijos según el módulo: `/api/v1/...` para los CR
 | Kardex | `/api/kardex-movements` | Registro de movimientos (`/initial-stock`, `/loan`, `/return`, `/decommission`, `/restock`, `/repair`), consultas por herramienta/tipo/rango de fechas, `/verify-consistency`, `/audit-report` |
 | Reportes | `/api/v1/reports` | `/active-loans`, `/overdue-clients`, `/popular-tools`, `/summary` |
 
-Los endpoints de `/api/damages` están protegidos con `@PreAuthorize`: las consultas y el registro requieren `EMPLOYEE` o `ADMINISTRATOR`, mientras que la evaluación de daños, las estadísticas y el listado de irreparables requieren `ADMINISTRATOR`.
+### Permisos
+
+Toda la API exige un token de Keycloak. Sin token, o con uno vencido o alterado, responde `401`. Con un token sin el rol necesario, `403`. Cada controlador exige `administrator` por defecto y abre a `employee` solo las operaciones que necesita, con `@PreAuthorize`:
+
+| Recurso | `employee` y `administrator` | Solo `administrator` |
+|---------|------------------------------|----------------------|
+| Préstamos | Ver, validar, crear, registrar devolución | Editar, eliminar, generar multas por atraso |
+| Multas | Ver, revisar restricciones, pagar | Crear a mano, editar, anular, eliminar |
+| Clientes | Ver | Crear, editar, cambiar estado, eliminar |
+| Herramientas y categorías | Ver | Crear, editar, agregar stock, dar de baja, eliminar |
+| Instancias | Ver | Cambiar estado, reservar, devolver, reparar, dar de baja, eliminar |
+| Tarifas | Ver, calcular reparación | Crear, editar, desactivar, eliminar |
+| Daños | Reportar, iniciar y completar reparación, consultar | Evaluar, estadísticas, irreparables, atrasados |
+| Reportes | Ver | — |
+| Kardex | — | Todo |
 
 ---
 
@@ -333,7 +349,9 @@ Cada módulo sigue la misma organización: un componente contenedor, `components
 
 ## Tests
 
-El backend incluye 30 clases de test (~970 casos) que cubren controladores, servicios y repositorios de todos los módulos.
+El backend incluye 31 clases de test (1.001 casos) que cubren controladores, servicios y repositorios de todos los módulos, y la seguridad de la API. Usan una base H2 en memoria, así que no necesitan PostgreSQL ni Keycloak.
+
+`ApiSecurityTest` comprueba que ningún endpoint responde sin token, que un rol equivocado recibe `403` y que el correcto recibe `200`.
 
 ```bash
 cd backend && ./mvnw test
@@ -349,8 +367,7 @@ cd backend && ./mvnw test -Dtest=LoanServiceTest
 
 ## Notas y limitaciones conocidas
 
-- **Autorización parcial:** `SecurityConfig` declara `requestMatchers("/api/**").permitAll()` con el comentario *"Permitir todas las rutas por ahora para desarrollo"*. En la práctica solo `DamageController` restringe por rol vía `@PreAuthorize`; el resto de los endpoints queda accesible sin token. Conviene endurecer esta configuración antes de un despliegue real.
-- **Orígenes CORS fijos:** `CorsConfig` tiene `http://localhost:8070` y `http://192.168.1.6:8070` escritos directamente en el bean, y además `SecurityConfig` deshabilita el CORS de Spring Security. Si cambia `HOST_IP`, hay que actualizar también esa lista.
 - **Servicios externos:** `compose.yml` no levanta PostgreSQL ni Keycloak; deben existir previamente en el host.
 - **Esquema por Hibernate:** no hay migraciones (Flyway/Liquibase); el esquema se deriva de las entidades con `ddl-auto=update`.
+- **Dos endpoints sin uso que no funcionan:** `POST /api/v1/fines/` y `PUT /api/v1/loans/` responden `415`, porque Jackson no puede leer esas entidades (`@JsonManagedReference` sin su `@JsonBackReference`). Ninguna pantalla los llama: las multas las crea el backend al devolver un préstamo o al generar las de atraso.
 - **Sin frontend para daños:** el módulo de daños está completo en el backend, pero el panel no expone todavía una sección propia para él.
