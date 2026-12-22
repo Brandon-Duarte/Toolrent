@@ -37,6 +37,9 @@ class FineServiceTest {
     @Mock
     private ToolInstanceService toolInstanceService;
 
+    @Mock
+    private RateService rateService;
+
     @InjectMocks
     private FineService fineService;
 
@@ -381,6 +384,7 @@ class FineServiceTest {
     @Test
     void testCreateDamageFineWithType_Minor() {
         when(fineRepository.save(any(FineEntity.class))).thenAnswer(i -> i.getArguments()[0]);
+        when(rateService.getCurrentRepairRate()).thenReturn(new BigDecimal("20.0"));
 
         FineEntity result = fineService.createDamageFineWithType(
                 testLoan,

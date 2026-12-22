@@ -155,9 +155,9 @@ class KardexMovementServiceTest {
 
         assertEquals(KardexMovementEntity.MovementType.INITIAL_STOCK, result.getType());
         assertEquals(100, result.getQuantity());
-        // Assumes stock before is tool.currentStock (10)
-        assertEquals(10, result.getStockBefore());
-        assertEquals(110, result.getStockAfter());
+        // El stock inicial siempre parte de 0
+        assertEquals(0, result.getStockBefore());
+        assertEquals(100, result.getStockAfter());
     }
 
     @Test
@@ -212,21 +212,21 @@ class KardexMovementServiceTest {
     }
 
     @Test
-    void testCreateRestockMovement_WithInstances() {
+    void testCreateRestockMovement_DoesNotCreateInstances() {
         when(kardexMovementRepository.save(any(KardexMovementEntity.class))).thenAnswer(i -> i.getArguments()[0]);
-        when(toolInstanceService.createInstances(any(), anyInt())).thenReturn(Collections.singletonList(testInstance));
 
         KardexMovementEntity result = kardexMovementService.createRestockMovement(testTool, 5, "New shipment", null);
 
         assertEquals(KardexMovementEntity.MovementType.RESTOCK, result.getType());
-        assertTrue(result.getDescription().contains("Nuevas instancias creadas"));
-        verify(toolInstanceService).createInstances(testTool, 5);
+        assertEquals(5, result.getQuantity());
+        assertEquals("New shipment", result.getDescription());
+        // Las instancias las crea ToolService.addToolStock()
+        verify(toolInstanceService, never()).createInstances(any(), anyInt());
     }
 
     @Test
     void testCreateRestockMovement_Error() {
-        when(kardexMovementRepository.save(any(KardexMovementEntity.class))).thenAnswer(i -> i.getArguments()[0]);
-        doThrow(new RuntimeException("Error")).when(toolInstanceService).createInstances(any(), anyInt());
+        when(kardexMovementRepository.save(any(KardexMovementEntity.class))).thenThrow(new RuntimeException("Error"));
 
         assertThrows(RuntimeException.class, () ->
                 kardexMovementService.createRestockMovement(testTool, 5, "Desc", null)

@@ -61,6 +61,7 @@ class DamageServiceTest {
         testTool.setId(1L);
         testTool.setName("Test Tool");
         testTool.setReplacementValue(new BigDecimal("500.00"));
+        testTool.setCurrentStock(5);
 
         // Setup test tool instance
         testToolInstance = new ToolInstanceEntity();

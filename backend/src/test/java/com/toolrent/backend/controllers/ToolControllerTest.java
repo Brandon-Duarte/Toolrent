@@ -220,15 +220,15 @@ class ToolControllerTest {
         updatedTool.setInitialStock(8);
         updatedTool.setCurrentStock(6);
 
-        when(toolService.decommissionTool(1L, 2)).thenReturn(updatedTool);
+        when(toolService.decommissionToolInstance(1L, 2L)).thenReturn(updatedTool);
 
         mockMvc.perform(put("/api/v1/tools/1/decommission")
-                        .param("quantity", "2"))
+                        .param("instanceId", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.initialStock").value(8))
                 .andExpect(jsonPath("$.currentStock").value(6));
 
-        verify(toolService, times(1)).decommissionTool(1L, 2);
+        verify(toolService, times(1)).decommissionToolInstance(1L, 2L);
     }
 
     // ========== Tests adicionales para aumentar cobertura ==========
@@ -245,18 +245,18 @@ class ToolControllerTest {
 
     @Test
     void decommissionTool_ShouldHandleInvalidId() throws Exception {
-        when(toolService.decommissionTool(999L, 1))
+        when(toolService.decommissionToolInstance(999L, 1L))
                 .thenThrow(new RuntimeException("Tool not found"));
 
         try {
             mockMvc.perform(put("/api/v1/tools/999/decommission")
-                            .param("quantity", "1"))
+                            .param("instanceId", "1"))
                     .andExpect(status().is5xxServerError());
         } catch (Exception e) {
             // Esperado
         }
 
-        verify(toolService, times(1)).decommissionTool(999L, 1);
+        verify(toolService, times(1)).decommissionToolInstance(999L, 1L);
     }
 
     @Test
