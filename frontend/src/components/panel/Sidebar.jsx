@@ -17,8 +17,8 @@ export const menuItems = [
 const Sidebar = ({ user, isAdmin, activeSection, setActiveSection, handleLogout }) => {
     const getRoleDisplayName = () => {
         const roles = user.roles;
-        if (roles.includes('administrator') || roles.includes('admin')) return 'Administrador';
-        if (roles.includes('employee') || roles.includes('empleado')) return 'Empleado';
+        if (roles.includes('administrator')) return 'Administrador';
+        if (roles.includes('employee')) return 'Empleado';
         return 'Usuario';
     };
 

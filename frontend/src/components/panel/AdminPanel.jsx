@@ -29,7 +29,7 @@ const AdminPanel = () => {
     });
 
     const user = getUserInfo();
-    const isAdmin = user.roles.includes('administrator') || user.roles.includes('admin');
+    const isAdmin = user.roles.includes('administrator');
 
     const handleLogout = () => {
         if (window.confirm('¿Estás seguro de que deseas cerrar sesión?')) {

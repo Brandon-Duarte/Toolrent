@@ -1,12 +1,11 @@
 // inventory/components/InstanceManager.jsx - PURE VERSION with Repair Functionality
 import React, { useState, useEffect } from 'react';
 import { X, Package, AlertTriangle, RefreshCw, Wrench, CheckCircle } from 'lucide-react';
+import httpClient from "../../../../http-common";
 
 const InstanceManager = ({ tool, onClose }) => {
     const [instances, setInstances] = useState([]);
     const [loading, setLoading] = useState(true);
-
-    const API_BASE = 'http://localhost:8081/api';
 
     useEffect(() => {
         if (tool?.id) {
@@ -36,21 +35,16 @@ const InstanceManager = ({ tool, onClose }) => {
     const loadInstances = async () => {
         setLoading(true);
         try {
-            const response = await fetch(`${API_BASE}/tool-instances/tool/${tool.id}`);
-            if (response.ok) {
-                const data = await response.json();
-                setInstances(Array.isArray(data) ? data : []);
-            } else {
-                console.error('Error loading instances:', response.status);
-                setInstances([]);
-                if (response.status !== 404) {
-                    alert('Error al cargar instancias de herramientas');
-                }
-            }
+            const { data } = await httpClient.get(`/api/tool-instances/tool/${tool.id}`);
+            setInstances(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error('Error loading instances:', error);
             setInstances([]);
-            alert('Error de conexión al cargar instancias');
+            if (!error.response) {
+                alert('Error de conexión al cargar instancias');
+            } else if (error.response.status !== 404) {
+                alert('Error al cargar instancias de herramientas');
+            }
         } finally {
             setLoading(false);
         }
@@ -62,23 +56,17 @@ const InstanceManager = ({ tool, onClose }) => {
         }
 
         try {
-            const response = await fetch(`${API_BASE}/tool-instances/${instanceId}/repair`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            if (response.ok) {
-                alert('✅ Instancia reparada exitosamente. La herramienta está disponible nuevamente.');
-                loadInstances(); // Reload instances to reflect changes
-            } else {
-                const errorData = await response.text();
-                alert(`❌ Error al reparar instancia: ${errorData}`);
-            }
+            await httpClient.put(`/api/tool-instances/${instanceId}/repair`);
+            alert('✅ Instancia reparada exitosamente. La herramienta está disponible nuevamente.');
+            loadInstances(); // Reload instances to reflect changes
         } catch (error) {
             console.error('Error repairing instance:', error);
-            alert('❌ Error de conexión al reparar instancia');
+            if (error.response) {
+                const errorData = error.response.data;
+                alert(`❌ Error al reparar instancia: ${typeof errorData === 'string' ? errorData : JSON.stringify(errorData)}`);
+            } else {
+                alert('❌ Error de conexión al reparar instancia');
+            }
         }
     };
 

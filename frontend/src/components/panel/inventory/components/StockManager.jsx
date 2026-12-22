@@ -1,6 +1,7 @@
 // inventory/components/StockManager.jsx - PURE VERSION
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown, RefreshCw } from 'lucide-react';
+import httpClient from "../../../../http-common";
 
 const StockManager = ({ tool, type, onUpdateStock, onClose, onSuccess }) => {
     const [quantity, setQuantity] = useState(1);
@@ -11,7 +12,6 @@ const StockManager = ({ tool, type, onUpdateStock, onClose, onSuccess }) => {
     const [serverErrors, setServerErrors] = useState({});
 
     const isAddStock = type === 'add-stock';
-    const API_BASE = 'http://localhost:8081/api';
 
     // Cargar instancias disponibles al dar de baja
     useEffect(() => {
@@ -23,17 +23,12 @@ const StockManager = ({ tool, type, onUpdateStock, onClose, onSuccess }) => {
     const loadInstances = async () => {
         setLoadingInstances(true);
         try {
-            const response = await fetch(`${API_BASE}/tool-instances/tool/${tool.id}`);
-            if (response.ok) {
-                const data = await response.json();
-                // Filtrar solo las disponibles para dar de baja (no las que ya están dadas de baja)
-                const availableInstances = Array.isArray(data)
-                    ? data.filter(inst => inst.status !== 'DECOMMISSIONED')
-                    : [];
-                setInstances(availableInstances);
-            } else {
-                setInstances([]);
-            }
+            const { data } = await httpClient.get(`/api/tool-instances/tool/${tool.id}`);
+            // Filtrar solo las disponibles para dar de baja (no las que ya están dadas de baja)
+            const availableInstances = Array.isArray(data)
+                ? data.filter(inst => inst.status !== 'DECOMMISSIONED')
+                : [];
+            setInstances(availableInstances);
         } catch (error) {
             console.error('Error loading instances:', error);
             setInstances([]);
